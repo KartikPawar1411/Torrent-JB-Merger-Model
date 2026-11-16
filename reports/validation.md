@@ -60,3 +60,26 @@ The reference values come from `verify.py`, a separate plain-Python calculation 
 | Breakeven synergies give zero dilution, FY27E | True |
 | Sensitivity input cells are blank | True |
 | All checks pass | True |
+
+## Precedent transactions sheet
+
+16 statistics on the Precedents sheet compared with `precedents.py`, which reads `data/precedent_transactions.csv` directly.
+
+| Statistic | Independent | Excel | Result |
+|---|---:|---:|---|
+| ev_ebitda_n | 4.000000 | 4.000000 | pass |
+| ev_ebitda_low | 11.210762 | 11.210762 | pass |
+| ev_ebitda_q1 | 13.580479 | 13.580479 | pass |
+| ev_ebitda_med | 14.844096 | 14.844096 | pass |
+| ev_ebitda_q3 | 18.456659 | 18.456659 | pass |
+| ev_ebitda_high | 27.873211 | 27.873211 | pass |
+| ev_ebitda_subject | 25.183276 | 25.183276 | pass |
+| ev_ebitda_below | 3.000000 | 3.000000 | pass |
+| ev_sales_n | 6.000000 | 6.000000 | pass |
+| ev_sales_low | 2.862679 | 2.862679 | pass |
+| ev_sales_q1 | 3.071184 | 3.071184 | pass |
+| ev_sales_med | 3.518883 | 3.518883 | pass |
+| ev_sales_q3 | 6.913788 | 6.913788 | pass |
+| ev_sales_high | 8.415179 | 8.415179 | pass |
+| ev_sales_subject | 6.633267 | 6.633267 | pass |
+| ev_sales_below | 4.000000 | 4.000000 | pass |

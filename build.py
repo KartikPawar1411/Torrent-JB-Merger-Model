@@ -9,6 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.workbook.defined_name import DefinedName
 
+import precedents
 from inputs import COMPANIES, DEAL, FLEX, LABELS, SECTIONS, SENS
 
 OUT = Path(__file__).parent / "output" / "Torrent_JB_Merger_Model.xlsx"
@@ -448,6 +449,85 @@ label(ws, "B26", "Model checks", bold=True)
 put(ws, "C26", '=IF(all_ok,"All pass","CHECK FAILED")', bold=True)
 label(ws, "B28", "Colour code: blue on yellow = input; black = formula; shaded blue = key output.", note=True)
 label(ws, "B29", "Sheets: Inputs, Standalone, Deal, PPA, Accretion, Sensitivity, Checks.", note=True)
+
+# ---------------------------------------------------------------- Precedents (addition; no existing cell reads it)
+ws = sheet("Precedents", {"A": 2, "B": 12, "C": 34, "D": 44, "E": 9, "F": 13, "G": 13, "H": 13, "I": 13, "J": 13,
+                          "K": 13, "L": 11, "M": 11, "N": 12, "O": 60, "P": 90},
+           "Precedent transactions",
+           "Indian branded-formulation targets. Blue cells are from primary sources (data/precedent_transactions.csv); "
+           "blank = not verified, never estimated. INR crore.")
+header(ws, 5, ["Announced", "Acquirer", "Target", "Stake", "Consideration", "Equity (100%)", "Net debt / (cash)",
+               "Implied EV", "LTM revenue", "LTM EBITDA", "EV / EBITDA", "EV / Sales", "Source date", "Source",
+               "Notes"])
+PREC = precedents.load()
+P0 = 6
+for i, d in enumerate(PREC):
+    r = P0 + i
+    for col, key in (("B", "announcement_date"), ("C", "acquirer"), ("D", "target"), ("N", "source_date"),
+                     ("O", "source_url"), ("P", "notes")):
+        label(ws, f"{col}{r}", d[key], note=col in "OP")
+    for col, key, fmt in (("E", "stake_acquired_pct", PCT2), ("F", "consideration_inr_cr", NUM),
+                          ("G", "implied_equity_value_100pct_inr_cr", NUM), ("H", "net_debt_inr_cr", NUM),
+                          ("J", "target_ltm_revenue_inr_cr", NUM), ("K", "target_ltm_ebitda_inr_cr", NUM)):
+        if d[key] is not None:
+            put(ws, f"{col}{r}", d[key] / 100 if col == "E" else d[key], fmt, inp=True)
+    if d["implied_equity_value_100pct_inr_cr"] is not None and d["net_debt_inr_cr"] is not None:
+        put(ws, f"I{r}", f"=G{r}+H{r}", NUM)                       # share deal: equity plus net debt
+    elif d["implied_ev_inr_cr"] is not None:
+        put(ws, f"I{r}", d["implied_ev_inr_cr"], NUM, inp=True)    # EV stated by the company, or a slump sale
+    put(ws, f"L{r}", f'=IF(OR(I{r}="",K{r}=""),"",I{r}/K{r})', MULT, bold=True)
+    put(ws, f"M{r}", f'=IF(OR(I{r}="",J{r}=""),"",I{r}/J{r})', MULT)
+P1 = P0 + len(PREC) - 1
+
+r = P1 + 3
+header(ws, r, ["Summary statistics", "", "", "", "", "", "", "", "", "", "EV / EBITDA", "EV / Sales"])
+stats = [("n", "Deals with a multiple", "=COUNT({rng})", "0"), ("low", "Low", "=MIN({rng})", MULT),
+         ("q1", "25th percentile", "=QUARTILE({rng},1)", MULT), ("med", "Median", "=MEDIAN({rng})", MULT),
+         ("q3", "75th percentile", "=QUARTILE({rng},3)", MULT), ("high", "High", "=MAX({rng})", MULT)]
+SROW = {}
+for i, (key, lab, f, fmt) in enumerate(stats):
+    row = r + 1 + i
+    SROW[key] = row
+    label(ws, f"B{row}", lab, bold=key == "med")
+    for col, tag in (("L", "e"), ("M", "s")):
+        put(ws, f"{col}{row}", f.format(rng=f"{col}{P0}:{col}{P1}"), fmt, bold=key == "med", key=key == "med")
+        name(f"prec_{tag}_{key}", ws, f"{col}{row}")
+
+r = SROW["high"] + 2
+header(ws, r, ["Torrent / JB against the precedents", "", "", "", "", "", "", "", "", "", "EV / EBITDA", "EV / Sales"])
+label(ws, f"B{r + 1}", "Torrent / JB entry multiple, FY25A (from the Deal sheet)", bold=True)
+put(ws, f"L{r + 1}", "=Deal!F26", MULT, bold=True, key=True)
+put(ws, f"M{r + 1}", f"=implied_ev/Standalone!C{T['rev']}", MULT, bold=True, key=True)
+label(ws, f"B{r + 2}", "Precedents below Torrent / JB")
+label(ws, f"B{r + 3}", "Share of precedents below Torrent / JB")
+label(ws, f"B{r + 4}", "Premium / (discount) to precedent median")
+label(ws, f"B{r + 5}", "Position in the precedent range")
+for col, tag in (("L", "e"), ("M", "s")):
+    rng, sub = f"{col}{P0}:{col}{P1}", f"{col}{r + 1}"
+    put(ws, f"{col}{r + 2}", f'=COUNTIF({rng},"<"&{sub})', "0")
+    put(ws, f"{col}{r + 3}", f"={col}{r + 2}/{col}{SROW['n']}", PCT)
+    put(ws, f"{col}{r + 4}", f"={sub}/{col}{SROW['med']}-1", PCT, bold=True)
+    put(ws, f"{col}{r + 5}", f'=IF({sub}<{col}{SROW["low"]},"Below low",IF({sub}<={col}{SROW["q1"]},"Low to 25th",'
+                             f'IF({sub}<={col}{SROW["med"]},"25th to median",IF({sub}<={col}{SROW["q3"]},'
+                             f'"Median to 75th",IF({sub}<={col}{SROW["high"]},"75th to high","Above high")))))')
+    name(f"prec_{tag}_subject", ws, sub)
+    name(f"prec_{tag}_below", ws, f"{col}{r + 2}")
+
+r += 8
+header(ws, r, ["Implied JB enterprise value at precedent EV / EBITDA multiples", "", "", "", "", "", "", "", "", "",
+               "Multiple", "INR cr"])
+for i, (key, lab) in enumerate([("low", "Low"), ("q1", "25th percentile"), ("med", "Median"),
+                                ("q3", "75th percentile"), ("high", "High")]):
+    row = r + 1 + i
+    label(ws, f"B{row}", lab)
+    put(ws, f"L{row}", f"=L{SROW[key]}", MULT)
+    put(ws, f"M{row}", f"=L{row}*Standalone!C{T['ebitda']}", NUM)
+label(ws, f"B{r + 6}", "Torrent / JB implied enterprise value (model)", bold=True)
+put(ws, f"L{r + 6}", "=Deal!F26", MULT, bold=True)
+put(ws, f"M{r + 6}", "=implied_ev", NUM, bold=True, key=True)
+label(ws, f"B{r + 8}", "Few deals disclose EBITDA, so the EV / EBITDA sample is small; read it with "
+                       "docs/precedent_transactions.md. The workbook has no football field to add this range to.",
+      note=True)
 
 OUT.parent.mkdir(exist_ok=True)
 wb.save(OUT)

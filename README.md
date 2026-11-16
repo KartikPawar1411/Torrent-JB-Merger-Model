@@ -6,7 +6,8 @@
 
 | Open | What it is |
 |---|---|
-| [Excel model](output/Torrent_JB_Merger_Model.xlsx) | Seven sheets, live formulas, three Excel data tables. Start at Summary; edit the blue cells on Inputs and Standalone. |
+| [Excel model](output/Torrent_JB_Merger_Model.xlsx) | Seven model sheets plus a Precedents sheet, live formulas, three Excel data tables. Start at Summary; edit the blue cells on Inputs and Standalone. |
+| [Precedent transactions](docs/precedent_transactions.md) | Is 25.2x a full price? Seven Indian branded-formulation deals from primary sources, method, exclusions and limitations |
 | [Validation](reports/validation.md) | 27 outputs and all 86 data-table cells matched against an independent Python calculation |
 | [Source register](data/sources.csv) | Where every non-assumption input came from |
 
@@ -66,6 +67,12 @@ The acquisition closed on 21 January 2026 and the merger took effect in July 202
 - *₹26,678 cr against the reported ₹25,689 cr.* The reported figure prices every JB share at the ₹1,600 cash price. The model's figure is the consideration Torrent gives up: ₹12,636 cr of cash plus 4.16 cr Torrent shares at ₹3,375, which values the swapped shares at ₹1,721 each.
 - *2.66x leverage against management's 1.8x.* The model's ratio is total net debt, including Torrent's existing ₹2,250 cr, over FY26E EBITDA. Torrent's CFO guided 1.8x without the open offer and 2.8x with full acceptance, without stating the basis. Both figures are consistent with acquisition debt alone (₹12,636 cr and ₹19,479 cr) over about ₹7,000 cr of EBITDA; that reading is an inference.
 
+## Is 25.2x a full price?
+
+Yes, on thin evidence. Of the Indian branded-formulation deals whose EV/EBITDA can be verified from filings, three of four were cheaper: Aurobindo / Khandelwal (11.2x), KKR / JB Chemicals in 2020 (14.4x) and the ChrysCapital group / Novartis India (15.3x). Only Mankind / Bharat Serums was dearer (27.9x on adjusted EBITDA). The median is 14.8x, so Torrent paid 70% more. On EV/Sales, with six deals, JB's 6.6x is above the 3.5x median and below the 8.4x high.
+
+Four observations are not a distribution, and four further deals await manual verification. See [docs/precedent_transactions.md](docs/precedent_transactions.md). This analysis is an addition: it changes no model input or output.
+
 ## Rebuild
 
 Requires Windows, desktop Excel and Python 3.12 or later.
@@ -76,6 +83,8 @@ python build.py
 powershell -ExecutionPolicy Bypass -File finalize.ps1
 python verify.py
 ```
+
+`python -m unittest discover -s tests` runs the precedent-transaction tests; `python precedents.py` prints the range.
 
 `build.py` writes the workbook with formulas. `finalize.ps1` opens it in Excel, creates the data tables and recalculates. `verify.py` recomputes the deal in plain Python and fails if any output or data-table cell differs.
 

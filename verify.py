@@ -9,6 +9,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+import precedents
 from inputs import COMPANIES, DEAL, SENS
 
 ROOT = Path(__file__).parent
@@ -121,6 +122,21 @@ def main():
                  if isinstance(c.value, str) and c.value.startswith("#"))
     fails += errors
 
+    # Precedents sheet: Excel's statistics against precedents.py (addition; does not touch the checks above)
+    pa = precedents.analyse()
+    prec_lines = []
+    for tag, key in (("e", "ev_ebitda"), ("s", "ev_sales")):
+        want = {f"{key}_{k}": pa[key][m] for k, m in (("n", "n"), ("low", "low"), ("q1", "q1"), ("med", "median"),
+                                                     ("q3", "q3"), ("high", "high"))}
+        got = {f"{key}_{k}": named(f"prec_{tag}_{k}") for k in ("n", "low", "q1", "med", "q3", "high")}
+        want.update({f"{key}_subject": pa["subject"][key], f"{key}_below": pa["pos_" + key]["below"]})
+        got.update({f"{key}_subject": named(f"prec_{tag}_subject"), f"{key}_below": named(f"prec_{tag}_below")})
+        for k in want:
+            ok = isinstance(got[k], (int, float)) and abs(got[k] - want[k]) <= TOL * max(1.0, abs(want[k]))
+            fails += not ok
+            prec_lines.append(f"| {k} | {want[k]:,.6f} | {got[k] if not isinstance(got[k], (int, float)) else format(got[k], ',.6f')} | "
+                              f"{'pass' if ok else 'FAIL'} |")
+
     report = ["# Validation", "",
               f"Result: **{'ALL PASS' if not fails else str(fails) + ' FAILURE(S)'}**. "
               f"{len(excel)} headline outputs, {cells} data-table cells and {len(check_rows)} in-workbook checks "
@@ -131,7 +147,11 @@ def main():
               "## Data tables (each cell recomputed by a full independent run)", "",
               "| Table | Cells | Largest difference | Result |", "|---|---:|---:|---|", *grid_lines, "",
               "## In-workbook checks", "", "| Check | Excel |", "|---|---|",
-              *[f"| {b} | {v} |" for b, v in check_rows], ""]
+              *[f"| {b} | {v} |" for b, v in check_rows], "",
+              "## Precedent transactions sheet", "",
+              f"{len(prec_lines)} statistics on the Precedents sheet compared with `precedents.py`, which reads "
+              "`data/precedent_transactions.csv` directly.", "",
+              "| Statistic | Independent | Excel | Result |", "|---|---:|---:|---|", *prec_lines, ""]
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / "validation.md").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))
