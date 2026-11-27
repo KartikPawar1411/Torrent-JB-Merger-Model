@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Independent verification of the committed workbook (and the report is in sync)
+        run: |
+          python verify.py > /dev/null
+          git diff --exit-code reports/validation.md
+      - name: Precedent range
+        run: python precedents.py
+      - name: Tests (outputs, reported figures, precedents, README numbers, one-page tearsheet)
+        run: python -m pytest -q
+      - name: Tearsheet build
+        run: python build_tearsheet.py

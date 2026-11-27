@@ -1,32 +1,42 @@
 # Torrent Pharma / JB Chemicals | Merger model
 
+[![tests](https://github.com/KartikPawar1411/Torrent-JB-Merger-Model/actions/workflows/tests.yml/badge.svg)](https://github.com/KartikPawar1411/Torrent-JB-Merger-Model/actions/workflows/tests.yml)
+![validation](https://img.shields.io/badge/Excel_vs_Python-27_outputs_%2B_86_data--table_cells_match-1F2A44)
+![sources](https://img.shields.io/badge/sources-12_keyed_inputs_%2B_7_precedent_deals-2E7D7A)
+![scope](https://img.shields.io/badge/scope-accretion%2Fdilution_at_announcement-3C5A80)
+
 **Accretion / dilution analysis of Torrent Pharmaceuticals' cash-and-stock acquisition of JB Chemicals & Pharmaceuticals, modelled at the 29 June 2025 announcement. INR crore unless stated.**
 
-**Result: dilutive to reported EPS, accretive to cash EPS by year two.** On base assumptions the deal cuts Torrent's FY27E EPS by 19.8% and FY28E EPS by 6.3%. Excluding non-cash brand amortisation, FY28E EPS rises 10.1%. Reported EPS breaks even in FY28E only with ₹748 cr of pre-tax synergies, against management's ₹450 cr target.
+**Result: dilutive to reported EPS, accretive to cash EPS by year two.** On base assumptions the deal cuts Torrent's FY27E EPS by **19.8%** and FY28E EPS by **6.3%**. Excluding non-cash brand amortisation, FY28E EPS rises **10.1%**. Reported EPS breaks even in FY28E only with **₹748 cr** of pre-tax synergies, against management's ₹450 cr target.
+
+[![Tearsheet](docs/img/tearsheet.png)](output/Torrent_JB_Tearsheet.pdf)
+<sub>One-page deal tearsheet. Click it for the PDF. Every number on it is read from the recalculated workbook.</sub>
 
 | Open | What it is |
 |---|---|
-| [Excel model](output/Torrent_JB_Merger_Model.xlsx) | Seven model sheets plus a Precedents sheet, live formulas, three Excel data tables. Start at Summary; edit the blue cells on Inputs and Standalone. |
-| [Precedent transactions](docs/precedent_transactions.md) | Is 25.2x a full price? Seven Indian branded-formulation deals from primary sources, method, exclusions and limitations |
-| [Validation](reports/validation.md) | 27 outputs and all 86 data-table cells matched against an independent Python calculation |
-| [Source register](data/sources.csv) | Where every non-assumption input came from |
+| [**Tearsheet**](output/Torrent_JB_Tearsheet.pdf) | One page: terms, consideration, valuation, EPS impact and bridge, leverage, model vs reported, sensitivity |
+| [**Excel model**](output/Torrent_JB_Merger_Model.xlsx) | Seven model sheets plus a Precedents sheet, live formulas, three Excel data tables. Start at Summary; edit the blue cells on Inputs and Standalone. |
+| [**Precedent transactions**](docs/precedent_transactions.md) | Is 25.2x a full price? Seven Indian branded-formulation deals from primary sources, method, exclusions and limitations |
+| [**Validation**](reports/validation.md) | 27 outputs and all 86 data-table cells matched against an independent Python calculation |
+| [**Source register**](data/sources.csv) | Where every non-assumption input came from |
+| [**Reported figures**](data/reported.csv) | The completion and broker figures the model is checked against, each tied to a source key |
 
-## The deal
+## The deal in 30 seconds
 
 Torrent bought JB in two steps. It paid cash for KKR's 46.39% stake and a 2.80% employee stake at ₹1,600 per share, then merged JB into itself by issuing 51 Torrent shares for every 100 JB shares. A mandatory open offer for a further 26% at ₹1,639.18 sat between the two steps.
 
 | | |
 |---|---:|
-| Total consideration for 100% of JB | ₹26,678 cr |
+| Total consideration for 100% of JB | **₹26,678 cr** |
 | Cash (49.19% of JB) | ₹12,636 cr |
 | Torrent shares issued (50.81% of JB), at ₹3,375 | ₹14,042 cr |
 | Implied enterprise value | ₹25,989 cr |
-| EV / EBITDA, FY25A | 25.2x |
+| EV / EBITDA, FY25A | **25.2x** |
 | P / E, FY25A (Torrent's own: 59.8x) | 40.4x |
 | Blended price per JB share vs ₹1,799.35 pre-announcement close | ₹1,662 (7.7% discount) |
 | New acquisition debt, including ₹100 cr of fees | ₹12,736 cr |
 | New Torrent shares | 4.16 cr (JB public owns 10.9% of Torrent) |
-| Net debt / EBITDA at closing, FY26E | 2.66x |
+| Net debt / EBITDA at closing, FY26E | **2.66x** |
 
 The buyer paid a discount, not a premium. KKR sold a control block below the market price, and the open offer was priced 8.9% below the last close. The base case therefore assumes no one tenders into the open offer.
 
@@ -40,13 +50,18 @@ The buyer paid a discount, not a premium. KKR sold a control block below the mar
 | Cash EPS accretion / (dilution) | (0.7%) | 10.1% |
 | Pre-tax synergies needed for breakeven | ₹1,030 cr | ₹748 cr |
 
-FY27E bridge, pre-tax: ₹225 cr of synergies, less ₹976 cr of interest on the new debt, less ₹775 cr of brand amortisation. JB adds ₹872 cr of profit, and the share count rises 12.3%.
+FY27E bridge, pre-tax: ₹225 cr of synergies, less ₹976 cr of interest on the new debt, less ₹775 cr of brand amortisation. JB adds ₹872 cr of profit, and the share count rises 12.3%. Per share, after tax:
 
-Three things drive the answer:
+<img src="docs/img/eps-bridge.png" alt="FY27E EPS bridge" width="620">
+
+## What drives the answer
 
 1. **Amortisation, not financing, decides the sign.** Allocating 30% instead of 50% of the excess purchase price to brands, over 25 years instead of 15, cuts FY27E dilution from 19.8% to 7.6%.
 2. **Synergies help less than the headline suggests.** Each ₹150 cr of run-rate synergy adds about 1.8 points to FY27E EPS. Even ₹750 cr leaves FY27E 16.1% dilutive.
-3. **Debt is worse than stock here.** Torrent trades at 59.8x earnings, so its shares are cheap currency. Full acceptance of the open offer would swap ₹6,843 cr of stock for debt and deepen FY28E dilution from 6.3% to 12.3%.
+3. **Debt is worse than stock here.** Torrent trades at 59.8x earnings, so its shares are cheap currency. Full acceptance of the open offer would swap ₹6,843 cr of stock for debt and deepen FY28E dilution from 6.3% to 12.2%.
+
+![Sensitivity tables](docs/img/sensitivity.png)
+<sub>The Sensitivity sheet: three native Excel data tables, each cell a full recalculation of the model.</sub>
 
 ## How it compares with what happened
 
@@ -71,7 +86,33 @@ The acquisition closed on 21 January 2026 and the merger took effect in July 202
 
 Yes, on thin evidence. Of the Indian branded-formulation deals whose EV/EBITDA can be verified from filings, three of four were cheaper: Aurobindo / Khandelwal (11.2x), KKR / JB Chemicals in 2020 (14.4x) and the ChrysCapital group / Novartis India (15.3x). Only Mankind / Bharat Serums was dearer (27.9x on adjusted EBITDA). The median is 14.8x, so Torrent paid 70% more. On EV/Sales, with six deals, JB's 6.6x is above the 3.5x median and below the 8.4x high.
 
+<img src="docs/img/precedents.png" alt="EV / EBITDA against precedents" width="620">
+
 Four observations are not a distribution, and four further deals await manual verification. See [docs/precedent_transactions.md](docs/precedent_transactions.md). This analysis is an addition: it changes no model input or output.
+
+<details>
+<summary><b>The workbook: Summary, Deal and Accretion sheets</b></summary>
+
+![Summary sheet](docs/img/summary.png)
+![Deal sheet](docs/img/deal.png)
+![Accretion sheet](docs/img/accretion.png)
+
+</details>
+
+## Built to be checked
+
+- **Two independent calculations.** The workbook is live Excel formulas. `verify.py` recomputes the whole deal in plain Python, sharing only the input values, and compares 27 headline outputs, all 86 data-table cells (each a full re-run of the model), the 12 in-workbook checks and the Precedents sheet's statistics. The result is [reports/validation.md](reports/validation.md): all pass.
+- **Nothing typed into the outputs.** The tearsheet reads every number from the recalculated workbook and refuses to build if the workbook disagrees with `verify.py`. The model-vs-reported figures live in [data/reported.csv](data/reported.csv), each tied to a key in the source register.
+- **Tests on every push** (GitHub Actions, no Excel needed). They check that:
+  - the workbook's cached outputs match the independent calculation;
+  - the EPS bridge sums to pro forma EPS, sources equal uses, and the base cell of each sensitivity equals the base case;
+  - every reported figure appears in the source it cites;
+  - every precedent row has a primary source and its multiples recompute;
+  - the tearsheet is one page;
+  - every headline number in this README equals the model's.
+
+  CI also re-runs `verify.py` against the committed workbook and fails if the validation report drifts from what is committed.
+- **Sourced inputs.** Every non-assumption input carries a key into [data/sources.csv](data/sources.csv); everything else is labelled an analyst assumption on the Inputs sheet.
 
 ## Rebuild
 
@@ -79,14 +120,35 @@ Requires Windows, desktop Excel and Python 3.12 or later.
 
 ```powershell
 python -m pip install -r requirements.txt
-python build.py
-powershell -ExecutionPolicy Bypass -File finalize.ps1
-python verify.py
+powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-`python -m unittest discover -s tests` runs the precedent-transaction tests; `python precedents.py` prints the range.
+`build.ps1` runs the whole pipeline:
 
-`build.py` writes the workbook with formulas. `finalize.ps1` opens it in Excel, creates the data tables and recalculates. `verify.py` recomputes the deal in plain Python and fails if any output or data-table cell differs.
+1. Build the workbook with live formulas (`build.py`).
+2. Create the Excel data tables and recalculate in desktop Excel (`finalize.ps1`).
+3. Recompute everything in plain Python and write the validation report (`verify.py`).
+4. Build the tearsheet (`build_tearsheet.py`).
+5. Export the README images (`scripts/export_images.ps1`).
+6. Run the tests.
+
+`python precedents.py` prints the precedent range. The Excel steps need Windows; the verification, tearsheet and tests run anywhere, and CI runs them on Linux.
+
+```
+inputs.py            every assumption, with its source key
+build.py             writes the workbook (live formulas)
+finalize.ps1         Excel data tables and recalculation (COM)
+verify.py            independent Python recalculation -> reports/validation.md
+precedents.py        precedent-transaction statistics
+build_tearsheet.py   one-page PDF tearsheet from the recalculated workbook
+build.ps1            the whole pipeline, then the tests
+data/                sources.csv, precedent_transactions.csv, reported.csv
+docs/                precedent_transactions.md, img/ (README images)
+scripts/             export_images.ps1 (Excel renders), render_images.py (tearsheet and charts)
+tests/               test_precedents.py, test_outputs.py
+output/              workbook, tearsheet, tables.txt
+reports/             validation.md
+```
 
 ## Model conventions
 

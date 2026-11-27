@@ -1,0 +1,8 @@
+item,model_key,reported,unit,source,basis
+FY27E EPS dilution,acc27,0.15,pct,S4,"About 15%, PL Capital estimate at announcement"
+"Net debt / EBITDA, FY26E",lev26,2.6,x,S4,PL Capital estimate
+"Net debt / EBITDA, FY27E",lev27,1.8,x,S4,PL Capital estimate
+Open offer acceptance,oo_accept,1317,shares,S6,Shares tendered in the open offer
+Acquisition debt,new_debt,12500,inr_cr,S7,"Approved: 11,000 cr NCDs and 1,500 cr commercial paper"
+New Torrent shares issued,new_shares,41922416,shares,S11,Allotted on 20 Jul 2026
+Torrent shares after merger,pf_shares,380367856,shares,S11,Share capital after the allotment
