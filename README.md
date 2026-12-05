@@ -1,9 +1,9 @@
 # Torrent Pharma / JB Chemicals | Merger model
 
 [![tests](https://github.com/KartikPawar1411/Torrent-JB-Merger-Model/actions/workflows/tests.yml/badge.svg)](https://github.com/KartikPawar1411/Torrent-JB-Merger-Model/actions/workflows/tests.yml)
-![validation](https://img.shields.io/badge/Excel_vs_Python-27_outputs_%2B_86_data--table_cells_match-1F2A44)
-![sources](https://img.shields.io/badge/sources-12_keyed_inputs_%2B_7_precedent_deals-2E7D7A)
-![scope](https://img.shields.io/badge/scope-accretion%2Fdilution_at_announcement-3C5A80)
+![validation](https://img.shields.io/badge/Excel_vs_Python-27_outputs_%2B_86_data--table_cells_match-0A2540)
+![sources](https://img.shields.io/badge/sources-12_keyed_inputs_%2B_7_precedent_deals-1F5AA6)
+![scope](https://img.shields.io/badge/scope-accretion%2Fdilution_at_announcement-7F9CC2)
 
 **Accretion / dilution analysis of Torrent Pharmaceuticals' cash-and-stock acquisition of JB Chemicals & Pharmaceuticals, modelled at the 29 June 2025 announcement. INR crore unless stated.**
 
@@ -20,6 +20,7 @@
 | [**Validation**](reports/validation.md) | 27 outputs and all 86 data-table cells matched against an independent Python calculation |
 | [**Source register**](data/sources.csv) | Where every non-assumption input came from |
 | [**Reported figures**](data/reported.csv) | The completion and broker figures the model is checked against, each tied to a source key |
+| [**Presentation design**](design/) | A 13-slide web deck, a deal one-pager and a dashboard concept, all read from the recalculated workbook |
 
 ## The deal in 30 seconds
 
@@ -113,6 +114,18 @@ Four observations are not a distribution, and four further deals await manual ve
 
   CI also re-runs `verify.py` against the committed workbook and fails if the validation report drifts from what is committed.
 - **Sourced inputs.** Every non-assumption input carries a key into [data/sources.csv](data/sources.csv); everything else is labelled an analyst assumption on the Inputs sheet.
+
+## Presentation design
+
+`design/` adds a presentation layer in the same navy and blue palette as the tearsheet and workbook.
+`python design/build_design.py` regenerates all of it from the recalculated workbook, after the same check against `verify.py` that the tearsheet runs:
+
+- `design/slides/project/`: a 13-slide web deck (one HTML file per slide plus a shared `deck.css`)
+- `design/canvas/project/`: a deal one-pager (`Main.dc.html`) and a dashboard concept for the model (`Dashboard.dc.html`)
+
+| One-pager | Deck |
+|---|---|
+| ![Deal one-pager](design/preview/one_pager.png) | ![Deck slides](design/preview/deck_slides_1.png) |
 
 ## Rebuild
 

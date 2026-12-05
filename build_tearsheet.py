@@ -29,8 +29,8 @@ BOOK = ROOT / "output" / "Torrent_JB_Merger_Model.xlsx"
 OUT = ROOT / "output" / "Torrent_JB_Tearsheet.pdf"
 
 NAVY, TEAL, SLATE, STEEL, MINT, RED, LIGHT, INK, GREY = (colors.HexColor(h) for h in (
-    "#1F2A44", "#2E7D7A", "#8A97A8", "#3C5A80", "#A9CFC9", "#A23B2A", "#EEF1F5", "#1C2430", "#5A6578"))
-RULE = colors.HexColor("#D9DEE3")
+    "#0A2540", "#1F5AA6", "#A9C1E0", "#7F9CC2", "#A9C1E0", "#B42318", "#EEF2F7", "#0A2540", "#5E6878"))
+RULE = colors.HexColor("#D0D7E1")
 IN = {k: v[0] for k, v in DEAL.items()}
 
 
@@ -176,7 +176,7 @@ def grid(rows, widths, bold_rows=(), shade_rows=(), left=(0,)):
     tbl = Table(data, colWidths=widths)
     st = [("BACKGROUND", (0, 0), (-1, 0), LIGHT), ("LINEBELOW", (0, 0), (-1, -1), 0.3, RULE),
           ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), *PAD]
-    st += [("BACKGROUND", (0, r), (-1, r), colors.HexColor("#E3F0EE")) for r in shade_rows]
+    st += [("BACKGROUND", (0, r), (-1, r), colors.HexColor("#E4ECF6")) for r in shade_rows]
     tbl.setStyle(TableStyle(st))
     return tbl
 
@@ -217,7 +217,7 @@ def eps_bridge(m, width, height=2.2 * inch):
             nx = x0 + (i + 1) * slot + (slot - bw) / 2
             d.add(Line(x + bw, y0 + run * scale, nx, y0 + run * scale, strokeColor=SLATE, strokeWidth=0.4,
                        strokeDashArray=[1.5, 1.5]))
-    d.add(Line(x0, y0, width, y0, strokeColor=colors.HexColor("#BFC6D0"), strokeWidth=0.5))
+    d.add(Line(x0, y0, width, y0, strokeColor=colors.HexColor("#C3CCD8"), strokeWidth=0.5))
     return d
 
 

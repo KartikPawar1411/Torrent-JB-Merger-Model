@@ -1,0 +1,56 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T11:53:07Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Torrent Pharma / JB Chemicals - merger model",
+ "order": [
+  "cover",
+  "summary",
+  "consideration",
+  "sources",
+  "earnings",
+  "bridge",
+  "precedents",
+  "leverage",
+  "synergies",
+  "ppa",
+  "reported",
+  "drivers",
+  "method"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "Deal and consideration",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Earnings impact",
+   "start": "earnings"
+  },
+  "s3": {
+   "description": "Valuation and leverage",
+   "start": "precedents"
+  },
+  "s4": {
+   "description": "Sensitivity and conclusions",
+   "start": "synergies"
+  }
+ },
+ "faces": {
+  "plex": {
+   "family": "IBM Plex Sans",
+   "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

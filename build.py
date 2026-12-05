@@ -14,7 +14,7 @@ from inputs import COMPANIES, DEAL, FLEX, LABELS, SECTIONS, SENS
 
 OUT = Path(__file__).parent / "output" / "Torrent_JB_Merger_Model.xlsx"
 
-NAVY = "1F3864"
+NAVY = "0A2540"
 F_IN = Font(name="Calibri", size=10, color="0000FF")
 F_FX = Font(name="Calibri", size=10, color="000000")
 F_B = Font(name="Calibri", size=10, bold=True)
