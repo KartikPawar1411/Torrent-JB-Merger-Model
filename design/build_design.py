@@ -125,7 +125,7 @@ kp = [("FY27E EPS", pc(m["acc27"]), "reported"), ("FY28E EPS", pc(m["acc28"]), "
       ("EV / EBITDA FY25A", x(m["ev_ebitda25"]), f"precedent median {x(p['ev_ebitda']['median'])}"), ("ND / EBITDA FY26E", x(m["lev26"], 2), "at closing")]
 stack = [("Cash", m["cash_pct"] * 100, K.NAVY), ("Stock", m["stock_pct"] * 100, K.BLUE)]
 earn_short = (["INR / share", "FY27E", "FY28E"], [r for r in earn[:4]])
-onepager = {"page_title": "Torrent / JB deal summary", "h": 1180, "board": "Deal one-pager", "eyebrow": "Merger model · Deal summary",
+onepager = {"page_title": "Torrent / JB deal summary", "h": 870, "board": "Deal one-pager", "eyebrow": "Merger model · Deal summary",
             "title": "Torrent Pharma / JB Chemicals: dilutive now, cash-accretive by FY28E",
             "subline": f"Announced 29 June 2025 · INR {cr(m['consid'])} cr for 100% of JB · INR crore unless stated",
             "rec_title": "Answer", "rec_lines": [("Reported EPS:", f"{pc(m['acc27'])} FY27E, {pc(m['acc28'])} FY28E"),
@@ -144,7 +144,7 @@ onepager = {"page_title": "Torrent / JB deal summary", "h": 1180, "board": "Deal
             "boxes": [("Sources", "Terms, financing and completion from exchange filings and press releases; FY25A financials from a data aggregator"),
                       ("Assumptions", "FY26E-FY28E forecasts, fees, PPA split, amortisation life and synergy phasing are analyst assumptions")],
             "foot": FOOT}
-dash = {"page_title": "Torrent / JB deal dashboard concept", "h": 1400, "board": "Deal dashboard concept", "brand": "Merger model · Torrent / JB",
+dash = {"page_title": "Torrent / JB deal dashboard concept", "h": 1200, "board": "Deal dashboard concept", "brand": "Merger model · Torrent / JB",
         "tag": "Analysis", "toggles": ["FY27E", "FY28E"], "toggle_label": "Year",
         "nav": ["Summary", "Inputs", "Standalone", "Deal", "PPA", "Accretion", "Sensitivity", "Checks", "Precedents"],
         "side_note": ("Validation", "27 outputs + 86 cells match", "Excel against an independent Python calculation"),

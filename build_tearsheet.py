@@ -1,3 +1,4 @@
+import re
 """Build output/Torrent_JB_Tearsheet.pdf: a one-page deal tearsheet.
 
 Every number is read from the recalculated workbook (output/Torrent_JB_Merger_Model.xlsx, cached values),
@@ -149,7 +150,40 @@ def model_text(m, key):
 # ---------------------------------------------------------------- layout helpers
 base = ParagraphStyle("b", fontName="Helvetica", fontSize=7.9, leading=9.7, textColor=INK)
 small = ParagraphStyle("s", parent=base, fontSize=6.6, leading=8.0, textColor=GREY)
-head = ParagraphStyle("h", parent=base, fontName="Helvetica-Bold", fontSize=9.0, leading=11.0, textColor=NAVY, spaceAfter=2)
+head = ParagraphStyle("h", parent=base, fontName="Helvetica-Bold", fontSize=9.0, leading=11.0, textColor=colors.white, backColor=NAVY, borderPadding=(2, 3, 2, 3), spaceBefore=4, spaceAfter=4)
+
+HDR_BG = NAVY
+_NEG = re.compile(r"^[−-]\s?((?:US\$|SAR |INR |Rs |₹|\$)?[\d,]*\.?\d+(?:\s?(?:%|x|bp|pp|cr|mn|bn|m))?)$")
+_BLANK = {"", "–", "—", "-", "n/a", "n.a.", "n.m."}
+
+
+def _isnum(s):
+    s = re.sub(r"<[^>]+>", "", str(s)).strip()
+    return bool(s) and len(s) < 22 and (s[0].isdigit() or s[0] in "-−+($₹~" or s.startswith(("US$", "SAR", "INR", "Rs", "USD")))
+
+
+def cells(rows, bold_cols=(0,), bold_rows=(), style=None):
+    """Banking table cells: white bold header on navy, figure columns right-aligned, bare negatives in brackets."""
+    st = style or base
+    ncol = max(len(r) for r in rows)
+    body = rows[1:] or rows
+    numc = []
+    for j in range(ncol):
+        col = [r[j] for r in body if j < len(r) and re.sub(r"<[^>]+>", "", str(r[j])).strip().lower() not in _BLANK]
+        numc.append(j > 0 and bool(col) and sum(_isnum(c) for c in col) * 2 >= len(col))
+    out = []
+    for i, r in enumerate(rows):
+        line = []
+        for j, c in enumerate(r):
+            txt = str(c)
+            if i and _NEG.match(txt.strip()):
+                txt = _NEG.sub(r"(\1)", txt.strip())
+            if i == 0 or j in bold_cols or i in bold_rows:
+                txt = f"<b>{txt}</b>"
+            line.append(Paragraph(txt, ParagraphStyle(f"c{i}{j}", parent=st, alignment=2 if numc[j] else 0,
+                                                      textColor=colors.white if i == 0 else st.textColor)))
+        out.append(line)
+    return out
 W, H = landscape(letter)
 M = 0.4 * inch
 GAP = 0.22 * inch
@@ -167,14 +201,15 @@ def kv(rows, w0=0.9 * inch):
 def grid(rows, widths, bold_rows=(), shade_rows=(), left=(0,)):
     data = []
     for i, r in enumerate(rows):
-        cells = []
+        line = []
         for j, c in enumerate(r):
+            c = _NEG.sub(r"(\1)", c.strip()) if i and _NEG.match(str(c).strip()) else c
             txt = f"<b>{c}</b>" if i == 0 or i in bold_rows else c
-            style = base if j in left else ParagraphStyle("r", parent=base, alignment=2)
-            cells.append(Paragraph(txt, style))
-        data.append(cells)
+            style = ParagraphStyle(f"g{j}", parent=base, alignment=0 if j in left else 2, textColor=colors.white if i == 0 else INK)
+            line.append(Paragraph(txt, style))
+        data.append(line)
     tbl = Table(data, colWidths=widths)
-    st = [("BACKGROUND", (0, 0), (-1, 0), LIGHT), ("LINEBELOW", (0, 0), (-1, -1), 0.3, RULE),
+    st = [("BACKGROUND", (0, 0), (-1, 0), HDR_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.3, RULE),
           ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), *PAD]
     st += [("BACKGROUND", (0, r), (-1, r), colors.HexColor("#E4ECF6")) for r in shade_rows]
     tbl.setStyle(TableStyle(st))
@@ -262,7 +297,7 @@ def heat(m, key, width, fmt_down, fmt_across, label_down, label_across, base_dow
     tbl = Table(data, colWidths=[w0] + [(COLW - w0) / len(g["across"])] * len(g["across"]))
     st = [("BACKGROUND", (0, 0), (-1, 0), LIGHT), ("BACKGROUND", (0, 0), (0, -1), LIGHT), *PAD,
           ("TOPPADDING", (0, 0), (-1, -1), 1.0), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.0)]
-    light, dark = colors.HexColor("#FBEAE6"), colors.HexColor("#D98B7C")
+    light, dark = colors.HexColor("#F5F7FA"), colors.HexColor("#A9C1E0")
     for i, r in enumerate(g["cells"]):
         for j, c in enumerate(r):
             f = (hi - c) / (hi - lo) if hi > lo else 0
@@ -279,6 +314,14 @@ def header_band(m):
         canvas.saveState()
         canvas.setFillColor(NAVY)
         canvas.rect(0, H - 0.78 * inch, W, 0.78 * inch, stroke=0, fill=1)
+        canvas.setFillColor(colors.HexColor("#1F5AA6"))
+        canvas.rect(0, H - 0.78 * inch - 2.5, W, 2.5, stroke=0, fill=1)
+        canvas.setFont("Helvetica", 5.8)
+        canvas.setFillColor(colors.HexColor("#A9C1E0"))
+        canvas.drawRightString(W - M, H - 0.16 * inch, "FOR DISCUSSION PURPOSES ONLY")
+        canvas.setStrokeColor(colors.HexColor("#D0D7E1"))
+        canvas.setLineWidth(0.5)
+        canvas.line(M, 0.37 * inch, W - M, 0.37 * inch)
         canvas.setFillColor(colors.white)
         canvas.setFont("Helvetica-Bold", 16)
         canvas.drawString(M, H - 0.42 * inch, "Torrent Pharma / JB Chemicals  |  merger tearsheet")
