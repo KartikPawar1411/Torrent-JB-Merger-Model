@@ -455,7 +455,7 @@ def build(path=OUT):
     doc = SimpleDocTemplate(str(path), pagesize=landscape(letter), leftMargin=M, rightMargin=M, topMargin=0.92 * inch,
                             bottomMargin=0.42 * inch, title="Torrent Pharma / JB Chemicals merger tearsheet",
                             author="Kartik Pawar", subject="Accretion / dilution tearsheet")
-    layout = Table([[col1(m), col2(m), col3(m)]], colWidths=[COLW, COLW, COLW])
+    layout = Table([[col1(m), col2(m), col3(m)]], colWidths=[COLW, COLW + GAP, COLW + GAP])  # the gap is the left padding of columns 2 and 3
     layout.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                 ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("LEFTPADDING", (1, 0), (2, 0), GAP)]))
     doc.build([layout], onFirstPage=header_band(m))
